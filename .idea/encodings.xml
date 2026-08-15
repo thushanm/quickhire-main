@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/platform/quickhire-api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform/quickhire-config-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform/quickhire-eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-config-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-file-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-job-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/quickhire-user-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/services/quickhire-file-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/services/quickhire-job-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/services/quickhire-user-service/src/main/java" charset="UTF-8" />
+  </component>
+</project>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/quickhire-config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/quickhire-eureka-server/pom.xml" />
+        <option value="$PROJECT_DIR$/quickhire-api-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/quickhire-user-service/pom.xml" />
+        <option value="$PROJECT_DIR$/quickhire-job-service/pom.xml" />
+        <option value="$PROJECT_DIR$/quickhire-file-service/pom.xml" />
+        <option value="$PROJECT_DIR$/platform/quickhire-api-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/platform/quickhire-config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/platform/quickhire-eureka-server/pom.xml" />
+        <option value="$PROJECT_DIR$/services/quickhire-file-service/pom.xml" />
+        <option value="$PROJECT_DIR$/services/quickhire-job-service/pom.xml" />
+        <option value="$PROJECT_DIR$/services/quickhire-user-service/pom.xml" />
+        <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/platform/pom.xml" />
+        <option value="$PROJECT_DIR$/services/pom.xml" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_23" default="true" project-jdk-name="openjdk-23" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>

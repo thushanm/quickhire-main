@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: user-service
+  config:
+    import: "configserver:"
+  cloud:
+    config:
+      uri: http://config.platform:9000
