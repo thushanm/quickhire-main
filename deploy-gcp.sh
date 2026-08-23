@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 : "${PROJECT_ID:?Set PROJECT_ID to your Google Cloud project ID}"
 
-REGION="${REGION:-asia-south1}"
+REGION="${REGION:-asia-southeast1}"
 ARTIFACT_REPOSITORY="${ARTIFACT_REPOSITORY:-quickhire}"
 SQL_INSTANCE="${SQL_INSTANCE:-quickhire-mysql}"
 SQL_TIER="${SQL_TIER:-db-f1-micro}"
@@ -14,6 +14,8 @@ RUNTIME_SERVICE_ACCOUNT="${RUNTIME_SERVICE_ACCOUNT:-quickhire-runtime}"
 DEPLOY_FRONTEND="${DEPLOY_FRONTEND:-true}"
 BOOTSTRAP_INFRA="${BOOTSTRAP_INFRA:-true}"
 IMAGE_TAG="${IMAGE_TAG:-$(date -u +%Y%m%d-%H%M%S)}"
+
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUNTIME_SERVICE_ACCOUNT_EMAIL="${RUNTIME_SERVICE_ACCOUNT}@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -66,11 +68,10 @@ require_source "services/quickhire-file-service"
 require_source "platform/quickhire-api-gateway"
 require_source "quickhire-frontend"
 
-gcloud config set project "$PROJECT_ID" >/dev/null
-
 if [[ "$BOOTSTRAP_INFRA" == "true" ]]; then
   log "Enabling Google Cloud APIs"
-  gcloud services enable \
+  if ! gcloud services enable \
+    serviceusage.googleapis.com \
     run.googleapis.com \
     cloudbuild.googleapis.com \
     artifactregistry.googleapis.com \
@@ -78,9 +79,14 @@ if [[ "$BOOTSTRAP_INFRA" == "true" ]]; then
     secretmanager.googleapis.com \
     storage.googleapis.com \
     iam.googleapis.com \
+    iamcredentials.googleapis.com \
     cloudresourcemanager.googleapis.com \
     --project "$PROJECT_ID" \
-    --quiet
+    --quiet; then
+    printf 'Unable to enable the required Google Cloud APIs.\n' >&2
+    printf 'Grant the deployment identity roles/serviceusage.serviceUsageAdmin, or enable the APIs once as a project administrator.\n' >&2
+    exit 1
+  fi
 
   log "Creating the Artifact Registry repository"
   if ! gcloud artifacts repositories describe "$ARTIFACT_REPOSITORY" \
@@ -196,7 +202,7 @@ if [[ "$BOOTSTRAP_INFRA" == "true" ]]; then
 fi
 
 SQL_CONNECTION_NAME="$(gcloud sql instances describe "$SQL_INSTANCE" \
-  --project "$PROJECT_ID" --format='value(connectionName)')"
+  --project "$PROJECT_ID" --format='value(connectionName)' --quiet)"
 
 build_image "user-service" "services/quickhire-user-service"
 build_image "job-service" "services/quickhire-job-service"
