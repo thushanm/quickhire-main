@@ -51,6 +51,8 @@ The script performs all of the following:
 
 At completion, the script prints the live frontend and API gateway URLs.
 
+Cloud Build logs remain available in Google Cloud Console. The deployment command suppresses live log streaming in CI so the deployment identity does not require the broad project Viewer role merely to read the default log bucket.
+
 ### Keep an existing frontend service
 
 The default deployment updates or creates a Cloud Run service named `quickhire-frontend`. This is recommended because the new container receives the gateway URL at runtime.
