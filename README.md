@@ -51,7 +51,7 @@ The script performs all of the following:
 
 At completion, the script prints the live frontend and API gateway URLs.
 
-Cloud Build logs remain available in Google Cloud Console. The deployment command suppresses live log streaming in CI so the deployment identity does not require the broad project Viewer role merely to read the default log bucket.
+Cloud Build logs remain available in Google Cloud Console. In CI, the deployment submits each build asynchronously and polls its Cloud Build status without streaming the default log bucket. This keeps build failures visible without granting the deployment identity the broad project Viewer role merely to stream logs.
 
 ### Keep an existing frontend service
 

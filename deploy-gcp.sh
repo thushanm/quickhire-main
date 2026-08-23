@@ -51,14 +51,56 @@ build_image() {
   local service_name="$1"
   local source_directory="$2"
   local image="${IMAGE_ROOT}/${service_name}:${IMAGE_TAG}"
+  local build_id
+  local build_status
 
   log "Building ${service_name}"
-  gcloud builds submit "${ROOT_DIR}/${source_directory}" \
-    --project "$PROJECT_ID" \
-    --region "$REGION" \
-    --tag "$image" \
-    --suppress-logs \
-    --quiet
+  build_id="$(
+    gcloud builds submit "${ROOT_DIR}/${source_directory}" \
+      --project "$PROJECT_ID" \
+      --region "$REGION" \
+      --tag "$image" \
+      --async \
+      --format='value(id)' \
+      --quiet
+  )"
+
+  if [[ -z "$build_id" ]]; then
+    printf 'Cloud Build did not return a build ID for %s.\n' "$service_name" >&2
+    exit 1
+  fi
+
+  printf 'Cloud Build details: https://console.cloud.google.com/cloud-build/builds;region=%s/%s?project=%s\n' \
+    "$REGION" "$build_id" "$PROJECT_ID"
+
+  while true; do
+    build_status="$(gcloud builds describe "$build_id" \
+      --project "$PROJECT_ID" \
+      --region "$REGION" \
+      --format='value(status)' \
+      --quiet)"
+
+    case "$build_status" in
+      PENDING|QUEUED|WORKING|STATUS_UNKNOWN)
+        printf 'Cloud Build %s status: %s\n' "$build_id" "$build_status"
+        sleep 10
+        ;;
+      SUCCESS)
+        printf 'Cloud Build %s completed successfully.\n' "$build_id"
+        break
+        ;;
+      FAILURE|INTERNAL_ERROR|TIMEOUT|CANCELLED|EXPIRED)
+        printf 'Cloud Build %s ended with status %s. Open the details URL above for logs.\n' \
+          "$build_id" "$build_status" >&2
+        exit 1
+        ;;
+      *)
+        printf 'Cloud Build %s returned unexpected status: %s\n' \
+          "$build_id" "$build_status" >&2
+        exit 1
+        ;;
+    esac
+  done
 }
 
 require_command gcloud
