@@ -20,6 +20,7 @@
         </processorPath>
         <module name="job-service" />
         <module name="file-service" />
+        <module name="user-service" />
       </profile>
     </annotationProcessing>
   </component>
