@@ -1,0 +1,23 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+    loadbalancer:
+      enabled: false
+    service-registry:
+      auto-registration:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+storage:
+  provider: gcs
+  gcs:
+    bucket: ${GCS_BUCKET}
+    public-base-url: ${FILE_PUBLIC_BASE_URL:}

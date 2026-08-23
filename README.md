@@ -1,67 +1,125 @@
-# QuickHire Platform
+# QuickHire
 
-QuickHire is a freelancer marketplace platform that connects clients with freelancers. It allows clients to post jobs, freelancers to apply, and manages file uploads such as resumes and logos.
+QuickHire is a React and Spring Boot microservices application. The repository now supports a complete Google Cloud deployment using Cloud Run, Cloud SQL for MySQL, Cloud Storage, Secret Manager, Artifact Registry, and Cloud Build.
 
-## Architecture
+## Production architecture
 
-This is a microservices-based platform built with Spring Boot and Spring Cloud.
-```
-quickhire-main/
-├── platform/          # Infrastructure services
-│   ├── config-server  # Centralized configuration server
-│   ├── eureka-server  # Service discovery
-│   └── api-gateway    # API Gateway and routing
-├── services/          # Business services
-│   ├── user-service   # Client and freelancer management
-│   ├── job-service    # Job posting management
-│   └── file-service   # Resume and logo file management
-├── quickhire-frontend # React frontend
-└── uploads/           # Local file storage
+```text
+Browser
+  -> quickhire-frontend (Cloud Run / Nginx)
+  -> quickhire-api-gateway (Cloud Run)
+      -> quickhire-user-service (Cloud Run) -> Cloud SQL / quickhire_user
+      -> quickhire-job-service (Cloud Run)  -> Cloud SQL / quickhire_job
+      -> quickhire-file-service (Cloud Run) -> Cloud Storage
 ```
 
-## Tech Stack
+The cloud profile uses direct Cloud Run service URLs, so Eureka and Config Server are not required in production. They remain available for the existing local development architecture.
 
-- **Backend:** Java 25, Spring Boot 4, Spring Cloud
-- **Frontend:** React 19, Vite, React Router
-- **Databases:** PostgreSQL (users), MongoDB (jobs)
-- **Infrastructure:** Google Cloud Platform, Cloud Run, Cloud SQL
-- **Service Discovery:** Netflix Eureka
-- **Configuration:** Spring Cloud Config Server (GitHub backed)
-- **API Gateway:** Spring Cloud Gateway
+Uploaded files are stored in a private Cloud Storage bucket. Downloads pass through the API gateway, so resumes and logos do not require a public bucket.
 
-## Getting Started
+## One-command Google Cloud deployment
 
-### Prerequisites
-- Java 25
-- Maven
-- Node.js 22
-- Docker (optional)
+The first deployment creates billable Google Cloud resources, including a Cloud SQL instance. Review Google Cloud pricing and make sure billing is enabled before running it.
 
-### Build Platform Services
+1. Push this complete monorepo to GitHub.
+2. Open **Google Cloud Console -> Cloud Shell**.
+3. Clone the repository with its submodules:
+
+   ```bash
+   git clone YOUR_ROOT_REPOSITORY_URL
+   cd quickhire-main
+   ```
+
+4. Run the deployment:
+
+   ```bash
+   PROJECT_ID=YOUR_GOOGLE_CLOUD_PROJECT_ID \
+   REGION=asia-south1 \
+   bash deploy-gcp.sh
+   ```
+
+The script performs all of the following:
+
+- enables the required Google Cloud APIs;
+- creates Artifact Registry, a runtime service account, and IAM permissions;
+- creates the MySQL Cloud SQL instance and both databases;
+- generates and stores the database password in Secret Manager;
+- creates a private Cloud Storage bucket;
+- builds all five container images with Cloud Build;
+- deploys and connects the three backend services, gateway, and frontend;
+- verifies the gateway, database connection, and frontend URL.
+
+At completion, the script prints the live frontend and API gateway URLs.
+
+### Keep an existing frontend service
+
+The default deployment updates or creates a Cloud Run service named `quickhire-frontend`. This is recommended because the new container receives the gateway URL at runtime.
+
+To keep a different frontend deployment, it must already use the deployed gateway URL. Then run:
+
 ```bash
-cd platform
-mvn clean package
+PROJECT_ID=YOUR_PROJECT_ID \
+DEPLOY_FRONTEND=false \
+FRONTEND_URL=https://YOUR-FRONTEND-URL \
+bash deploy-gcp.sh
 ```
 
-### Build Business Services
+### Later deployments
+
+After the infrastructure exists, skip provisioning and only rebuild/redeploy the application:
+
 ```bash
-cd services
-mvn clean package
+PROJECT_ID=YOUR_PROJECT_ID BOOTSTRAP_INFRA=false bash deploy-gcp.sh
 ```
 
-### Run Frontend
+Useful optional variables are `REGION`, `SQL_INSTANCE`, `SQL_TIER`, `GCS_BUCKET`, `DB_USER`, `DEPLOY_FRONTEND`, and `FRONTEND_URL`. Never commit `DB_PASSWORD`; when omitted, the first deployment generates it and stores it in Secret Manager.
+
+## GitHub Actions deployment
+
+The workflow at `.github/workflows/deploy-gcp.yml` supports automatic deployment from `main` and manual deployment from the Actions page. Configure Workload Identity Federation, then add these GitHub repository secrets:
+
+- `GCP_PROJECT_ID`
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`
+- `GCP_DEPLOY_SERVICE_ACCOUNT`
+
+Optional GitHub repository variables:
+
+- `GCP_REGION` (default `asia-south1`)
+- `GCP_BOOTSTRAP_INFRA` (default `false`; use Cloud Shell for the first deployment)
+- `GCP_DEPLOY_FRONTEND` (default `true`)
+- `GCP_FRONTEND_URL` (required only when frontend deployment is disabled)
+
+The deployment identity needs permission to run Cloud Build, deploy Cloud Run services, use the runtime service account, and read the existing deployment resources. Google recommends Workload Identity Federation instead of storing a service-account key in GitHub.
+
+## Push to GitHub
+
+The frontend, platform services, and business services are tracked together in this repository. One normal commit includes the full application:
+
 ```bash
-cd quickhire-frontend
-npm install
-npm run dev
+git add .
+git commit -m "Add automated Google Cloud deployment"
+git push
 ```
 
-## Deployment
+## Local development
 
-Services are deployed on Google Cloud Platform using PM2 for process management.
+Local defaults are unchanged:
 
-### Start Order
-1. Config Server (port 9000)
-2. Eureka Server (port 8761)
-3. API Gateway (port 8080)
-4. Business Services (user: 8081, job: 8082, file: 8083)
+- Config Server: `9000`
+- Eureka: `8761`
+- API Gateway: `8080`
+- User service: `8081`
+- Job service: `8082`
+- File service: `8089`
+- Vite frontend: `5173`
+
+The frontend uses `http://localhost:8080` unless `VITE_API_BASE_URL` or the container runtime value `API_GATEWAY_URL` is provided.
+
+## Deployment files
+
+- `deploy-gcp.sh` — first-time provisioning and repeat deployments
+- `.github/workflows/deploy-gcp.yml` — GitHub Actions deployment
+- service-level `Dockerfile` files — reproducible Java 17 and Node 22 containers
+- `application-cloud.yaml` files — Cloud Run production profiles
+
+Official references: [Cloud Run](https://cloud.google.com/run/docs), [Cloud SQL Java Connector](https://github.com/GoogleCloudPlatform/cloud-sql-jdbc-socket-factory), [Cloud Storage Java client](https://cloud.google.com/java/docs/reference/google-cloud-storage/latest/overview), and [Google GitHub authentication](https://github.com/google-github-actions/auth).

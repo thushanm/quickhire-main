@@ -1,23 +1,11 @@
-// import axios from 'axios'
-//
-// const API = axios.create({
-//   baseURL: 'http://	34.117.230.152',
-// })
-//
-// export default API
-
-// import axios from 'axios'
-//
-// const API = axios.create({
-//   baseURL: 'http://localhost:8080',
-// })
-//
-// export default API
-
 import axios from 'axios'
 
+const runtimeApiUrl = window.__QUICKHIRE_CONFIG__?.API_BASE_URL
+const apiBaseUrl = runtimeApiUrl || import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+
 const API = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: apiBaseUrl.replace(/\/$/, ''),
+  timeout: 30000,
 })
 
 export default API

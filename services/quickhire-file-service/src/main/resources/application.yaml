@@ -1,50 +1,43 @@
-#spring:
-#  application:
-#    name: file-service
-#  config:
-#    import: "configserver:"
-#  cloud:
-#    config:
-#      uri: http://config.platform:9000
-
 spring:
   application:
     name: file-service
-
   config:
-    import: "configserver:http://localhost:9000"
-
-  datasource:
-    url: jdbc:mysql://localhost:3306/jobFlow_file?useSSL=false&serverTimezone=Asia/Colombo&allowPublicKeyRetrieval=true
-    username: root
-    password: Ijse@123
-    driver-class-name: com.mysql.cj.jdbc.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:9000}"
+  cloud:
+    config:
+      uri: ${CONFIG_SERVER_URL:http://localhost:9000}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 server:
-  port: 8089
+  port: ${PORT:8089}
 
 eureka:
   client:
-    register-with-eureka: true
-    fetch-registry: true
+    enabled: ${EUREKA_ENABLED:true}
+    register-with-eureka: ${EUREKA_ENABLED:true}
+    fetch-registry: ${EUREKA_ENABLED:true}
     service-url:
-      defaultZone: http://localhost:8761/eureka/
-
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
   instance:
-    hostname: localhost
-    prefer-ip-address: true
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
     instance-id: ${spring.application.name}:${server.port}
 
 storage:
-  provider: local
+  provider: ${STORAGE_PROVIDER:local}
   local:
-    base-path: uploads
-    base-url: http://localhost:8089/files
+    base-path: ${LOCAL_STORAGE_PATH:uploads}
+    base-url: ${LOCAL_STORAGE_URL:http://localhost:8089/files}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
