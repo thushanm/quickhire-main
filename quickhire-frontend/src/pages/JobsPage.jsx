@@ -104,16 +104,126 @@ export default function JobsPage() {
 }
 
 const s = {
-  page: { padding: '32px' },
-  card: { background: '#f9f9f9', padding: '24px', borderRadius: '10px', maxWidth: '600px' },
-  form: { display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' },
-  input: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #ddd', fontSize: '14px' },
-  btn: { padding: '9px 20px', background: '#7c6af7', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 500 },
-  deleteBtn: { padding: '4px 12px', background: '#e53e3e', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  empty: { textAlign: 'center', padding: '20px', color: '#888' },
-  error: { background: '#fff5f5', color: '#c53030', padding: '10px 16px', borderRadius: '6px', marginBottom: '16px' },
-  success: { background: '#f0fff4', color: '#276749', padding: '10px 16px', borderRadius: '6px', marginBottom: '16px' },
-  hint: { color: '#888', fontSize: '13px', margin: '4px 0 0' },
-  badge: { background: '#f0fff4', color: '#276749', padding: '2px 10px', borderRadius: '12px', fontSize: '12px' },
+  page: {
+    padding: '32px',
+    minHeight: '100vh',
+    background: 'linear-gradient(135deg, #080b18 0%, #11152b 45%, #1b1033 100%)',
+    color: '#eef2ff',
+    fontFamily: "'Inter', 'Segoe UI', Arial, sans-serif"
+  },
+
+  card: {
+    background: 'linear-gradient(145deg, #20264a, #14182f)',
+    padding: '28px',
+    borderRadius: '16px',
+    maxWidth: '600px',
+    border: '1px solid rgba(139, 92, 246, 0.25)',
+    boxShadow: '0 10px 35px rgba(0, 0, 0, 0.4)'
+  },
+
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '13px',
+    marginTop: '16px'
+  },
+
+  input: {
+    padding: '11px 14px',
+    borderRadius: '10px',
+    border: '1px solid rgba(56, 189, 248, 0.3)',
+    background: 'rgba(15, 23, 42, 0.85)',
+    color: '#eef2ff',
+    fontSize: '14px',
+    outline: 'none',
+    transition: 'all 0.3s ease'
+  },
+
+  btn: {
+    padding: '12px 22px',
+    background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #d946ef)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    fontWeight: 600,
+    fontSize: '14px',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 5px 20px rgba(139, 92, 246, 0.35)'
+  },
+
+  deleteBtn: {
+    padding: '7px 14px',
+    background: 'linear-gradient(135deg, #ef4444, #e11d48)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: 600,
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)'
+  },
+
+  table: {
+    width: '100%',
+    color: 'black',
+    borderCollapse: 'collapse',
+    background: 'linear-gradient(145deg, #1b203c, #11152a)',
+    borderRadius: '14px',
+    overflow: 'hidden',
+    border: '1px solid rgba(99, 102, 241, 0.25)',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)'
+  },
+
+  empty: {
+    textAlign: 'center',
+    padding: '28px',
+    color: '#94a3b8',
+    fontSize: '14px',
+    fontStyle: 'italic'
+  },
+
+  error: {
+    background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(244, 63, 94, 0.08))',
+    border: '1px solid rgba(248, 113, 113, 0.3)',
+    color: '#fda4af',
+    padding: '13px 18px',
+    borderRadius: '10px',
+    marginBottom: '20px',
+    fontSize: '14px',
+    fontWeight: 500,
+    boxShadow: '0 5px 18px rgba(239, 68, 68, 0.08)'
+  },
+
+  success: {
+    background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(16, 185, 129, 0.08))',
+    border: '1px solid rgba(52, 211, 153, 0.3)',
+    color: '#6ee7b7',
+    padding: '13px 18px',
+    borderRadius: '10px',
+    marginBottom: '20px',
+    fontSize: '14px',
+    fontWeight: 500,
+    boxShadow: '0 5px 18px rgba(34, 197, 94, 0.08)'
+  },
+
+  hint: {
+    color: '#94a3b8',
+    fontSize: '13px',
+    margin: '5px 0 0',
+    lineHeight: 1.5
+  },
+
+  badge: {
+    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(139, 92, 246, 0.18))',
+    color: '#67e8f9',
+    padding: '5px 12px',
+    borderRadius: '20px',
+    fontSize: '12px',
+    fontWeight: 600,
+    border: '1px solid rgba(56, 189, 248, 0.25)',
+    display: 'inline-block',
+    boxShadow: '0 3px 10px rgba(56, 189, 248, 0.08)'
+  }
 }

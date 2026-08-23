@@ -11,7 +11,7 @@ export default function Navbar() {
 
   return (
     <nav style={styles.nav}>
-      <span style={styles.brand}>⚡ QuickHire</span>
+      <span style={styles.brand}>⚡ QuickJob</span>
       <div style={styles.links}>
         <Link to="/" style={linkStyle('/')}>Users</Link>
         <Link to="/jobs" style={linkStyle('/jobs')}>Jobs</Link>

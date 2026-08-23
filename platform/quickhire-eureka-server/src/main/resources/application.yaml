@@ -1,8 +1,36 @@
+#spring:
+#  application:
+#    name: eureka-server
+#  config:
+#    import: "configserver:"
+#  cloud:
+#    config:
+#      uri: http://config.platform:9000
+#
+#spring:
+#  application:
+#    name: eureka-server
+#  config:
+#    import: "configserver:"
+#  cloud:
+#    config:
+#      uri: http://localhost:9000
+
 spring:
   application:
     name: eureka-server
+
   config:
     import: "configserver:"
+
   cloud:
     config:
-      uri: http://config.platform:9000
+      uri: http://localhost:9000
+
+server:
+  port: 8761
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false

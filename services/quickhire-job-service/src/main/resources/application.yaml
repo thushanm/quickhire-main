@@ -1,8 +1,44 @@
+#spring:
+#  application:
+#    name: job-service
+#  config:
+#    import: "configserver:"
+#  cloud:
+#    config:
+#      uri: http://config.platform:9000
+
 spring:
   application:
     name: job-service
+
   config:
-    import: "configserver:"
-  cloud:
-    config:
-      uri: http://config.platform:9000
+    import: "configserver:http://localhost:9000"
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/quickhire_job?useSSL=false&serverTimezone=Asia/Colombo&allowPublicKeyRetrieval=true
+    username: root
+    password: Ijse@123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8082
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
