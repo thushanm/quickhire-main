@@ -57,6 +57,7 @@ build_image() {
     --project "$PROJECT_ID" \
     --region "$REGION" \
     --tag "$image" \
+    --suppress-logs \
     --quiet
 }
 
