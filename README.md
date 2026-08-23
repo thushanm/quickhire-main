@@ -91,11 +91,14 @@ As a fallback, add a repository secret named `GCP_CREDENTIALS_JSON` containing t
 Optional GitHub repository variables:
 
 - `GCP_REGION` (default `asia-southeast1`)
+- `GCP_PROJECT_NUMBER` (default `554268323399`; override it together with `GCP_PROJECT_ID` when deploying to a different project)
 - `GCP_BOOTSTRAP_INFRA` (default `true`; set it to `false` after the first successful infrastructure deployment if the deployment identity only has application deployment permissions)
 - `GCP_DEPLOY_FRONTEND` (default `true`)
 - `GCP_FRONTEND_URL` (required only when frontend deployment is disabled)
 
 The first workflow run enables the required APIs and provisions the deployment infrastructure. The deployment identity therefore needs Service Usage Admin (`roles/serviceusage.serviceUsageAdmin`) in addition to permission to create the listed resources. If your deployment identity cannot enable APIs, enable them once as a project administrator before rerunning the workflow. Google recommends Workload Identity Federation instead of storing a service-account key in GitHub.
+
+Cloud Run exposes both deterministic and service-alias URLs. The gateway CORS configuration allows the two exact frontend URLs generated for this project, so either frontend URL can call the API without opening CORS to unrelated origins.
 
 ## Push to GitHub
 
