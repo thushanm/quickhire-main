@@ -69,7 +69,7 @@ jobs:
         env:
           PROJECT_ID: ${{ vars.GCP_PROJECT_ID || secrets.GCP_PROJECT_ID || 'dulcet-basis-459207-a7' }}
           REGION: ${{ vars.GCP_REGION || 'asia-southeast1' }}
-          BOOTSTRAP_INFRA: ${{ vars.GCP_BOOTSTRAP_INFRA || 'false' }}
+          BOOTSTRAP_INFRA: ${{ vars.GCP_BOOTSTRAP_INFRA || 'true' }}
           DEPLOY_FRONTEND: ${{ vars.GCP_DEPLOY_FRONTEND || 'true' }}
           FRONTEND_URL: ${{ vars.GCP_FRONTEND_URL }}
         run: bash deploy-gcp.sh

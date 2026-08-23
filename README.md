@@ -34,7 +34,7 @@ The first deployment creates billable Google Cloud resources, including a Cloud 
 
    ```bash
    PROJECT_ID=YOUR_GOOGLE_CLOUD_PROJECT_ID \
-   REGION=asia-south1 \
+   REGION=asia-southeast1 \
    bash deploy-gcp.sh
    ```
 
@@ -89,11 +89,11 @@ As a fallback, add a repository secret named `GCP_CREDENTIALS_JSON` containing t
 Optional GitHub repository variables:
 
 - `GCP_REGION` (default `asia-southeast1`)
-- `GCP_BOOTSTRAP_INFRA` (default `false`; use Cloud Shell for the first deployment)
+- `GCP_BOOTSTRAP_INFRA` (default `true`; set it to `false` after the first successful infrastructure deployment if the deployment identity only has application deployment permissions)
 - `GCP_DEPLOY_FRONTEND` (default `true`)
 - `GCP_FRONTEND_URL` (required only when frontend deployment is disabled)
 
-The deployment identity needs permission to run Cloud Build, deploy Cloud Run services, use the runtime service account, and read the existing deployment resources. Google recommends Workload Identity Federation instead of storing a service-account key in GitHub.
+The first workflow run enables the required APIs and provisions the deployment infrastructure. The deployment identity therefore needs Service Usage Admin (`roles/serviceusage.serviceUsageAdmin`) in addition to permission to create the listed resources. If your deployment identity cannot enable APIs, enable them once as a project administrator before rerunning the workflow. Google recommends Workload Identity Federation instead of storing a service-account key in GitHub.
 
 ## Push to GitHub
 
