@@ -76,15 +76,19 @@ Useful optional variables are `REGION`, `SQL_INSTANCE`, `SQL_TIER`, `GCS_BUCKET`
 
 ## GitHub Actions deployment
 
-The workflow at `.github/workflows/deploy-gcp.yml` supports automatic deployment from `main` and manual deployment from the Actions page. Configure Workload Identity Federation, then add these GitHub repository secrets:
+The workflow at `.github/workflows/deploy-gcp.yml` supports automatic deployment from `main` and manual deployment from the Actions page. It defaults to the repository's existing Google Cloud project (`dulcet-basis-459207-a7`) and region (`asia-southeast1`). To override them, use **GitHub -> Settings -> Secrets and variables -> Actions -> Variables**:
 
-- `GCP_PROJECT_ID`
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_DEPLOY_SERVICE_ACCOUNT`
+- `GCP_PROJECT_ID`: a different Google Cloud project ID;
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: the full provider resource name, for example `projects/123456789/locations/global/workloadIdentityPools/github/providers/quickhire` (use the numeric project number);
+- `GCP_DEPLOY_SERVICE_ACCOUNT`: the deployment service-account email.
+
+These three non-secret identifiers may instead be added as repository secrets using the same names. The Google Cloud provider and service-account IAM policy must trust this repository. Workload Identity Federation is the recommended authentication method.
+
+As a fallback, add a repository secret named `GCP_CREDENTIALS_JSON` containing the complete service-account key JSON. The existing `GCP_SA_KEY` secret used by the service-specific workflows is also accepted, so it does not need to be duplicated. When Workload Identity Federation is configured, it takes precedence over the JSON-key fallback; each authentication step still receives exactly one method.
 
 Optional GitHub repository variables:
 
-- `GCP_REGION` (default `asia-south1`)
+- `GCP_REGION` (default `asia-southeast1`)
 - `GCP_BOOTSTRAP_INFRA` (default `false`; use Cloud Shell for the first deployment)
 - `GCP_DEPLOY_FRONTEND` (default `true`)
 - `GCP_FRONTEND_URL` (required only when frontend deployment is disabled)
