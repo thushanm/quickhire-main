@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
     paths:
       - 'platform/quickhire-api-gateway/**'
+  workflow_dispatch:
 
 env:
   PROJECT_ID: dulcet-basis-459207-a7
@@ -19,8 +20,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v2
@@ -46,4 +45,4 @@ jobs:
           service: ${{ env.SERVICE_NAME }}
           image: ${{ env.IMAGE_TAG }}
           region: ${{ env.REGION }}
-          flags: '--allow-unauthenticated'
+          flags: '--allow-unauthenticated --port=8080'

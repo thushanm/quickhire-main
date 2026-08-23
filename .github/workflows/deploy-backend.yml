@@ -1,17 +1,18 @@
-name: Deploy Frontend to Cloud Run
+name: Deploy File Service to Cloud Run
 
 on:
   push:
     branches: [ "main" ]
     paths:
-      - 'quickhire-frontend/**'
+      - 'services/quickhire-file-service/**'
+  workflow_dispatch:
 
 env:
   PROJECT_ID: dulcet-basis-459207-a7
   REGION: asia-southeast1
   GAR_LOCATION: asia-southeast1-docker.pkg.dev
-  REPOSITORY: my-repo
-  SERVICE_NAME: quickhire-frontend
+  REPOSITORY: quickhire-repo
+  SERVICE_NAME: quickhire-file-service
 
 jobs:
   deploy:
@@ -19,8 +20,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v2
@@ -36,7 +35,7 @@ jobs:
       - name: Build and Push Image
         run: |
           IMAGE_TAG="${{ env.GAR_LOCATION }}/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.SERVICE_NAME }}:${{ github.sha }}"
-          docker build -t $IMAGE_TAG ./quickhire-frontend
+          docker build -t $IMAGE_TAG ./services/quickhire-file-service
           docker push $IMAGE_TAG
           echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
 
@@ -46,4 +45,4 @@ jobs:
           service: ${{ env.SERVICE_NAME }}
           image: ${{ env.IMAGE_TAG }}
           region: ${{ env.REGION }}
-          flags: '--allow-unauthenticated'
+          flags: '--allow-unauthenticated --port=8080'
