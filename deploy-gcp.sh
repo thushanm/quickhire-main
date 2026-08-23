@@ -381,6 +381,17 @@ curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors 
 curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors \
   "${FRONTEND_URL}" >/dev/null
 
+upload_probe_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+  --request POST \
+  --header "Origin: ${FRONTEND_URL}" \
+  --data-binary 'probe=1' \
+  "${API_GATEWAY_URL}/api/files/resume/upload")"
+if [[ "$upload_probe_status" != "400" ]]; then
+  printf 'Upload route verification failed: expected HTTP 400 for an intentionally incomplete request, received %s.\n' \
+    "$upload_probe_status" >&2
+  exit 1
+fi
+
 printf '\nQuickHire deployment completed successfully.\n'
 printf 'Frontend:    %s\n' "$FRONTEND_URL"
 printf 'API Gateway: %s\n' "$API_GATEWAY_URL"
