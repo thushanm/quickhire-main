@@ -1,0 +1,11 @@
+**/target/
+**/node_modules/
+**/dist/
+.m2/
+.npm-cache/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+gha-creds-*.json

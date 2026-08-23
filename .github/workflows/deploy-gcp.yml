@@ -1,0 +1,37 @@
+name: Deploy QuickHire to Google Cloud
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Deploy
+        shell: bash
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          REGION: ${{ vars.GCP_REGION || 'asia-south1' }}
+          BOOTSTRAP_INFRA: ${{ vars.GCP_BOOTSTRAP_INFRA || 'false' }}
+          DEPLOY_FRONTEND: ${{ vars.GCP_DEPLOY_FRONTEND || 'true' }}
+          FRONTEND_URL: ${{ vars.GCP_FRONTEND_URL }}
+        run: bash deploy-gcp.sh

@@ -22,6 +22,8 @@ export default function FilesPage() {
     }
   }
 
+  // Initial API load completes asynchronously before updating state.
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   useEffect(() => { load() }, [])
 
   const handleLogoUpload = async (e) => {
