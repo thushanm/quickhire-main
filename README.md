@@ -76,11 +76,15 @@ Useful optional variables are `REGION`, `SQL_INSTANCE`, `SQL_TIER`, `GCS_BUCKET`
 
 ## GitHub Actions deployment
 
-The workflow at `.github/workflows/deploy-gcp.yml` supports automatic deployment from `main` and manual deployment from the Actions page. Configure Workload Identity Federation, then add these GitHub repository secrets:
+The workflow at `.github/workflows/deploy-gcp.yml` supports automatic deployment from `main` and manual deployment from the Actions page. In **GitHub -> Settings -> Secrets and variables -> Actions -> Variables**, add:
 
-- `GCP_PROJECT_ID`
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_DEPLOY_SERVICE_ACCOUNT`
+- `GCP_PROJECT_ID`: the Google Cloud project ID;
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: the full provider resource name, for example `projects/123456789/locations/global/workloadIdentityPools/github/providers/quickhire` (use the numeric project number);
+- `GCP_DEPLOY_SERVICE_ACCOUNT`: the deployment service-account email.
+
+These three non-secret identifiers may instead be added as repository secrets using the same names. The Google Cloud provider and service-account IAM policy must trust this repository. Workload Identity Federation is the recommended authentication method.
+
+As a fallback, configure `GCP_PROJECT_ID` and add a repository secret named `GCP_CREDENTIALS_JSON` containing the complete service-account key JSON. Do not configure both `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_CREDENTIALS_JSON`; the authentication action requires exactly one method.
 
 Optional GitHub repository variables:
 
