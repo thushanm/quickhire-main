@@ -244,6 +244,13 @@ if [[ "$BOOTSTRAP_INFRA" == "true" ]]; then
     --quiet >/dev/null
 fi
 
+if [[ -z "${PROJECT_NUMBER:-}" ]]; then
+  PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" \
+    --format='value(projectNumber)' \
+    --quiet)"
+fi
+FRONTEND_DETERMINISTIC_URL="${FRONTEND_DETERMINISTIC_URL:-https://quickhire-frontend-${PROJECT_NUMBER}.${REGION}.run.app}"
+
 SQL_CONNECTION_NAME="$(gcloud sql instances describe "$SQL_INSTANCE" \
   --project "$PROJECT_ID" --format='value(connectionName)' --quiet)"
 
@@ -329,7 +336,7 @@ gcloud run deploy quickhire-api-gateway \
   --max-instances 3 \
   --concurrency 80 \
   --timeout 300 \
-  --set-env-vars "SPRING_PROFILES_ACTIVE=cloud,SPRING_CONFIG_IMPORT=optional:classpath:/,SPRING_CLOUD_CONFIG_ENABLED=false,USER_SERVICE_URL=${USER_SERVICE_URL},JOB_SERVICE_URL=${JOB_SERVICE_URL},FILE_SERVICE_URL=${FILE_SERVICE_URL},FRONTEND_URL=${cors_origin},EUREKA_ENABLED=false" \
+  --set-env-vars "SPRING_PROFILES_ACTIVE=cloud,SPRING_CONFIG_IMPORT=optional:classpath:/,SPRING_CLOUD_CONFIG_ENABLED=false,USER_SERVICE_URL=${USER_SERVICE_URL},JOB_SERVICE_URL=${JOB_SERVICE_URL},FILE_SERVICE_URL=${FILE_SERVICE_URL},FRONTEND_URL=${cors_origin},FRONTEND_DETERMINISTIC_URL=${FRONTEND_DETERMINISTIC_URL},EUREKA_ENABLED=false" \
   --quiet
 API_GATEWAY_URL="$(service_url quickhire-api-gateway)"
 
@@ -362,7 +369,7 @@ if [[ "$DEPLOY_FRONTEND" == "true" ]]; then
   gcloud run services update quickhire-api-gateway \
     --project "$PROJECT_ID" \
     --region "$REGION" \
-    --update-env-vars "FRONTEND_URL=${FRONTEND_URL}" \
+    --update-env-vars "FRONTEND_URL=${FRONTEND_URL},FRONTEND_DETERMINISTIC_URL=${FRONTEND_DETERMINISTIC_URL}" \
     --quiet
 fi
 
