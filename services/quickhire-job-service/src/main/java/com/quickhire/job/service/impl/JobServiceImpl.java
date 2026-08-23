@@ -3,6 +3,7 @@ package com.quickhire.job.service.impl;
 import com.quickhire.job.client.UserServiceClient;
 import com.quickhire.job.dto.JobRequestDTO;
 import com.quickhire.job.dto.JobResponseDTO;
+import com.quickhire.job.dto.UserSummaryDTO;
 import com.quickhire.job.entity.Job;
 import com.quickhire.job.repository.JobRepository;
 import com.quickhire.job.service.JobService;
@@ -28,22 +29,15 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobResponseDTO createJob(JobRequestDTO dto) {
 
-        // Check user exists
-        try {
-            userServiceClient.getUserById(dto.getUserId());
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "User not found with id: " + dto.getUserId()
-            );
-        }
+        UserSummaryDTO selectedUser = getSelectedUser(dto.getUserId());
 
         Job job = new Job();
 
         job.setTitle(dto.getTitle());
         job.setDescription(dto.getDescription());
         job.setBudget(dto.getBudget());
-        job.setPostedBy(dto.getPostedBy());
-        job.setUserId(dto.getUserId());
+        job.setPostedBy(selectedUser.getFullName());
+        job.setUserId(selectedUser.getId());
         job.setStatus("OPEN");
 
         Job savedJob = jobRepository.save(job);
@@ -97,12 +91,10 @@ public class JobServiceImpl implements JobService {
             job.setBudget(dto.getBudget());
         }
 
-        if (dto.getPostedBy() != null) {
-            job.setPostedBy(dto.getPostedBy());
-        }
-
         if (dto.getUserId() != null) {
-            job.setUserId(dto.getUserId());
+            UserSummaryDTO selectedUser = getSelectedUser(dto.getUserId());
+            job.setUserId(selectedUser.getId());
+            job.setPostedBy(selectedUser.getFullName());
         }
 
         Job updatedJob = jobRepository.save(job);
@@ -166,5 +158,23 @@ public class JobServiceImpl implements JobService {
         dto.setStatus(job.getStatus());
 
         return dto;
+    }
+
+    private UserSummaryDTO getSelectedUser(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("A user must be selected for the job");
+        }
+
+        try {
+            UserSummaryDTO user = userServiceClient.getUserById(userId);
+
+            if (user == null || user.getId() == null || user.getFullName() == null) {
+                throw new IllegalArgumentException("Invalid user response for id: " + userId);
+            }
+
+            return user;
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("User not found with id: " + userId, exception);
+        }
     }
 }

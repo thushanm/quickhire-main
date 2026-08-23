@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { getAllJobs, createJob, deleteJob } from '../api/jobApi'
+import { getAllJobs, createJob, updateJob, deleteJob } from '../api/jobApi'
 import { getAllUsers } from '../api/userApi'
+
+const emptyForm = { title: '', description: '', budget: '', postedBy: '', userId: '' }
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState([])
   const [users, setUsers] = useState([])
-  const [form, setForm] = useState({ title: '', description: '', budget: '', postedBy: '', userId: '' })
+  const [form, setForm] = useState(emptyForm)
+  const [editingId, setEditingId] = useState(null)
   const [msg, setMsg] = useState({ text: '', type: '' })
 
   const notify = (text, type = 'success') => {
@@ -14,12 +17,22 @@ export default function JobsPage() {
   }
 
   const load = async () => {
-    try {
-      const [jobsRes, usersRes] = await Promise.all([getAllJobs(), getAllUsers()])
-      setJobs(jobsRes.data)
-      setUsers(usersRes.data)
-    } catch {
-      notify('Failed to load data', 'error')
+    const [jobsResult, usersResult] = await Promise.allSettled([getAllJobs(), getAllUsers()])
+
+    if (jobsResult.status === 'fulfilled') {
+      setJobs(jobsResult.value.data)
+    }
+
+    if (usersResult.status === 'fulfilled') {
+      setUsers(usersResult.value.data)
+    }
+
+    if (jobsResult.status === 'rejected' || usersResult.status === 'rejected') {
+      const failedData = [
+        jobsResult.status === 'rejected' ? 'jobs' : '',
+        usersResult.status === 'rejected' ? 'users' : '',
+      ].filter(Boolean).join(' and ')
+      notify(`Failed to load ${failedData}`, 'error')
     }
   }
 
@@ -28,28 +41,63 @@ export default function JobsPage() {
   useEffect(() => { load() }, [])
 
   const handleUserSelect = (e) => {
-    const user = users.find(u => u.id === Number(e.target.value))
-    if (user) setForm({ ...form, userId: user.id, postedBy: user.fullName })
+    const user = users.find(u => String(u.id) === e.target.value)
+    setForm(current => ({
+      ...current,
+      userId: e.target.value,
+      postedBy: user?.fullName || '',
+    }))
   }
 
-  const handleCreate = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    try {
-      await createJob(form)
-      setForm({ title: '', description: '', budget: '', postedBy: '', userId: '' })
-      notify('Job posted!')
-      load()
-    } catch (err) {
-      notify(err.response?.data?.message || 'Failed to post job', 'error')
+
+    const payload = {
+      ...form,
+      userId: Number(form.userId),
     }
+
+    try {
+      if (editingId !== null) {
+        await updateJob(editingId, payload)
+        notify('Job updated!')
+      } else {
+        await createJob(payload)
+        notify('Job posted!')
+      }
+
+      setEditingId(null)
+      setForm(emptyForm)
+      await load()
+    } catch (err) {
+      notify(err.response?.data?.message || `Failed to ${editingId !== null ? 'update' : 'post'} job`, 'error')
+    }
+  }
+
+  const handleEdit = (job) => {
+    setEditingId(job.id)
+    setForm({
+      title: job.title || '',
+      description: job.description || '',
+      budget: job.budget || '',
+      postedBy: job.postedBy || '',
+      userId: job.userId == null ? '' : String(job.userId),
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleCancelEdit = () => {
+    setEditingId(null)
+    setForm(emptyForm)
   }
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this job?')) return
     try {
       await deleteJob(id)
+      if (editingId === id) handleCancelEdit()
       notify('Job deleted!')
-      load()
+      await load()
     } catch {
       notify('Failed to delete job', 'error')
     }
@@ -61,13 +109,13 @@ export default function JobsPage() {
       {msg.text && <div style={msg.type === 'error' ? s.error : s.success}>{msg.text}</div>}
 
       <div style={s.card}>
-        <h3>Post a Job</h3>
-        <p style={s.hint}>Select a registered Client user to post a job</p>
-        <form onSubmit={handleCreate} style={s.form}>
-          <select style={s.input} onChange={handleUserSelect} defaultValue="" required>
-            <option value="" disabled>Select User (Client)</option>
-            {users.filter(u => u.role === 'CLIENT').map(u => (
-              <option key={u.id} value={u.id}>{u.fullName} — {u.email}</option>
+        <h3>{editingId !== null ? 'Edit Job' : 'Post a Job'}</h3>
+        <p style={s.hint}>Select any registered user to associate with this job</p>
+        <form onSubmit={handleSubmit} style={s.form}>
+          <select style={s.input} onChange={handleUserSelect} value={form.userId} required>
+            <option value="" disabled>Select User</option>
+            {users.map(u => (
+              <option key={u.id} value={u.id}>{u.fullName} - {u.email} ({u.role})</option>
             ))}
           </select>
           <input style={s.input} placeholder="Job Title" value={form.title}
@@ -76,7 +124,14 @@ export default function JobsPage() {
             onChange={e => setForm({ ...form, budget: e.target.value })} required />
           <input style={s.input} placeholder="Description" value={form.description}
             onChange={e => setForm({ ...form, description: e.target.value })} required />
-          <button style={s.btn} type="submit">Post Job</button>
+          <div style={s.formActions}>
+            <button style={s.btn} type="submit">
+              {editingId !== null ? 'Save Changes' : 'Post Job'}
+            </button>
+            {editingId !== null && (
+              <button style={s.cancelBtn} type="button" onClick={handleCancelEdit}>Cancel</button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -96,7 +151,12 @@ export default function JobsPage() {
               <td>{j.budget}</td>
               <td>{j.postedBy}</td>
               <td><span style={s.badge}>{j.status}</span></td>
-              <td><button style={s.deleteBtn} onClick={() => handleDelete(j.id)}>Delete</button></td>
+              <td>
+                <div style={s.rowActions}>
+                  <button style={s.editBtn} onClick={() => handleEdit(j)}>Edit</button>
+                  <button style={s.deleteBtn} onClick={() => handleDelete(j.id)}>Delete</button>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -152,6 +212,40 @@ const s = {
     fontSize: '14px',
     transition: 'all 0.3s ease',
     boxShadow: '0 5px 20px rgba(139, 92, 246, 0.35)'
+  },
+
+  formActions: {
+    display: 'flex',
+    gap: '10px'
+  },
+
+  cancelBtn: {
+    padding: '12px 22px',
+    background: '#334155',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    fontWeight: 600,
+    fontSize: '14px'
+  },
+
+  rowActions: {
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap'
+  },
+
+  editBtn: {
+    padding: '7px 14px',
+    background: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: 600,
+    boxShadow: '0 4px 12px rgba(14, 165, 233, 0.25)'
   },
 
   deleteBtn: {
